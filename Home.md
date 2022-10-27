@@ -1,3 +1,1 @@
-# Gator Documentation Home
-
 TODO
