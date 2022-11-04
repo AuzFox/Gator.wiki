@@ -141,9 +141,9 @@ This can be used to perform additional configuration on the scene, or any other 
 ```gdscript
 class_name GatorEntityDefinition
 extends Resource
-    entity_tag: String # The unique name for this entity type
-    scene: PackedScene # The Godot scene to instance for this entity
-    properties: Dictionary # The default property values to assign to the entity
+    var entity_tag: String # The unique name for this entity type
+    var scene: PackedScene # The Godot scene to instance for this entity
+    var properties: Dictionary # The default property values to assign to the entity
 ```
 
 ### GatorEntityCollection
@@ -151,7 +151,7 @@ extends Resource
 ```gdscript
 class_name GatorEntityCollection
 extends Resource
-    entity_definitions: Array[GatorEntityDefinition] # The entity definitions to use in the collection
+    var entity_definitions: Array[GatorEntityDefinition] # The entity definitions to use in the collection
 ```
 
 ### GatorScene
@@ -163,10 +163,10 @@ extends Spatial
 	signal build_success # Emitted when a build is successful
 	signal build_fail # Emitted when a build fails
 
-	data_file: String # The path to the C3D scene data file to build
-	entity_collection: GatorEntityCollection # The entity collection to use during builds
-	scene_scale: float # Scale factor for the C3D scene
-	use_global_origin: bool # If true, use Godot's global origin as the C3D scene origin
+	var data_file: String # The path to the C3D scene data file to build
+	var entity_collection: GatorEntityCollection # The entity collection to use during builds
+	var scene_scale: float # Scale factor for the C3D scene
+	var use_global_origin: bool # If true, use Godot's global origin as the C3D scene origin
 
 	func build() -> void # Begin building the C3D scene. Listen to build_* signals for build status
 ```
