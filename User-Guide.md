@@ -30,7 +30,7 @@ To install Gator into a Godot project, download a release from the releases page
 # Gator Workflow Overview
 
 Gator bridges the gap between Crocotile3D and Godot by using Entities.
-Entities are Godot scenes/nodes that are linked to objects and instances created in Crocotile via a unique tag.
+Entities are Godot scenes/nodes that are linked to objects and instances created in Crocotile via a user-defined tag.
 Gator parses scene data exported from Crocotile and re-creates the C3D scene using Godot nodes and saved scenes.
 All instance properties present on a linked C3D object will be assigned to the entity when building the scene in Godot.
 
