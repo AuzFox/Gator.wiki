@@ -118,11 +118,11 @@ Click `Build` to begin the build process, any errors will be printed to the `Out
 
 # Using Object Properties in Godot
 
-If the root node of the Godot scene instanced by an entity has a script attached, certain variables will automatically be assigned
+If the root node of the Godot scene instanced by a `Scene` entity has a script attached, certain variables will automatically be assigned
 data from that entity's instance if they are declared.
 the following fields will be assigned:
-- `properties`: Will be assigned a Dictionary containing all instance property values.
-- `points`: Will be assigned a Dictionary containing all of the points defined by the object as local space Vector3 values.
+- `properties`: Will be assigned a `Dictionary` containing all instance property values.
+- `points`: Will be assigned a `Dictionary` containing all of the points defined by the object as local-space `Vector3` values.
 
 Note that an object's points are defined per C3D object, and not per instance. All instances of an object will contain the same set of points.
 
