@@ -1,5 +1,3 @@
-## Gator User Guide
-
 # Overview
 
 This guide covers the process of integrating Gator into a Godot project, and can used as a reference of Gator's features.
