@@ -30,22 +30,12 @@ To install Gator into a Godot project, download a release from the releases page
 
 # Gator Workflow Overview
 
-Gator bridges the gap between Crocotile3D and Godot by using Entities.
-Entities are Godot scenes/nodes that are linked to objects and instances created in Crocotile via a user-defined tag.
-Gator parses scene data exported from Crocotile and re-creates the C3D scene using Godot nodes and saved scenes.
-All instance properties present on a linked C3D object will be assigned to the entity when building the scene in Godot.
+Gator bridges the gap between Crocotile3D and Godot by using the concept of Entities.
 
-Gator entities fall under three categories:
-- `Scene` Entities
-    - Instance Godot scenes during builds
-    - Can be assigned instance properties
-- `Empty` Entities
-    - Create simple `Spatial` nodes with no script attached
-    - Do not support instance properties
-- `Ignored` Entities
-    - Will be excluded from the scene in Godot
+Entities are Godot scenes/nodes that are linked to objects and instances created in Crocotile.
+Gator parses scene data exported from Crocotile and re-creates the C3D scene using Godot nodes.
 
-`Scene` entities are defined in Godot, but `Empty` and `Ignored` entities are configured within Crocotile. More info on that in the following sections.
+Gator is quite flexible with how entities are set up, but as a rule of thumb: complex entities are configured using Godot assets, and simpler entities are configured in Crocotile. More info on this in the following sections.
 
 # Preparing Godot Assets
 
@@ -55,16 +45,15 @@ Before explaining the way Gator entities are defined, it is important to underst
 
 In essence: resources are *data containers*. They can contain any GDScript built-in data type, can be saved/loaded from disk, and can easily be edited inside the Godot editor.
 
-Godot has many built-in resource types, including things like textures and fonts, but also allows the user to define custom types.
+Godot has many built-in resource types, including things like textures and fonts, but also allows the user to define custom resources with their own custom properties.
 
-Gator makes use of a few custom resource types (namely `GatorEntityDefinition` and `GatorEntityCollection`, explained in the following sections) to store information about entities the user creates.
+Gator makes use of a few custom resource types (namely `GatorEntityDefinition` and `GatorEntityCollection`, detailed in the following sections) to store information about entities the user creates.
 
 For further reading about how resources work in Godot, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section.
 
 ## Creating Entity Types
 
 A `GatorEntityDefinition` is a resource that defines the properties an entity will be assigned when the plugin builds the Crocotile scene.
-It also holds a reference to a Godot `PackedScene`, which will be instanced into the current Godot scene tree when the C3D scene is built.
 
 To create a new `GatorEntityDefinition` file:
 - Right-click on the desired destination directory in Godot
@@ -73,19 +62,106 @@ To create a new `GatorEntityDefinition` file:
 - Select `GatorEntityDefinition` and click `Create`
 - Finally, name the file and click `Save`
 
-The newly-created definition file should be assigned the following values by opening it in the Inspector:
-- `Entity Tag`: A unique name for the entity type ("Coin", or "PlayerSpawn" for example.)
-- `Scene`: A reference to a `PackedScene` to instance
-- `Properties`: A dictionary of properties that each instance of the entity will be assigned
-	- Each key must be a `String`, and can have any name
-	- Each value will be used as the default value for the property, and can have any type that can be parsed by Godot's `str2var()` function
-
 One `GatorEntityDefinition` resource should be created for each unique entity type needed for your project.
-For example: while making a platformer, one could create definitions for player/enemy spawn points, item pickups, etc.
+For example: while making a platformer game, one could create definitions for player/enemy spawn points, item pickups, etc.
+
+To assign values to the file, double-click it to open the Inspector.
+
+### `GatorEntityDefinition` Properties
+
+Entity definitions have quite a few properties, but not all of them are used at once.
+Each property is explained below:
+
+### `Entity Tag`: `String`
+
+The Entity Tag is a `String` that contains a unique name for the entity type.
+
+The name can be anything you want, but it is recommended to name the entity after the object it represents. For example, when defining a coin pickup entity for a platformer game, you could name it "Coin".
+
+### `Instance Type`: `Enum`
+
+The Instance Type of an entity determines how it should be instanced when built.
+
+There are two values available:
+- `Scene`: Entities with this type will instance a saved Godot scene.
+- `Node`: Entities with this type instance standalone nodes of any build-in type. For example, an Area (Godot 3)/Area3D (Godot 4).
+
+When a instance type is selected, the Inspector will update with new properties that pertain to that type.
+
+### `Scene`: `PackedScene` (Only available with `Scene` Instance Type)
+
+This is a reference to the saved Godot scene to instance.
+
+**_NOTE:_**
+
+The data type that Godot uses for saved scenes is the `PackedScene` type, they can be assigned by dragging a scene file into the property slot in the Inspector.
+
+For links to the official Godot documentation on `PackedScene`s, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section.
+
+### `Node Type`: `String` (Only available with `Node` Instance Type)
+
+The type of built-in node to instance.
+
+**_NOTE:_**
+
+This property is set differently depending on the version of Godot you are using.
+
+In Godot 3, this property is just a plain `String`. Set it by typing the name of the desired node type. (Case-sensitive)
+
+In Godot 4, clicking this property field will open a type selection dialog window.
+Only types descending from Node should be used!
+
+### `Node Script`: `Script` (Only available with `Node` Instance Type)
+
+The script to attach to the instanced node.
+
+**_NOTE:_**
+
+This property is optional. If no script is assigned, no script will be attached.
+
+### `Geometry Flags`: `Flags`
+
+Flags for importing Crocotile3D geometry.
+
+There are two flags available:
+- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D object.
+- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D object.
+
+### `Collision Shape`: `Enum` (Only available if `Collision` Geometry Flag is enabled)
+
+The type of collision shape to generate.
+
+There are two values available:
+- `Convex` (default)
+- `Concave`
+
+### `Collision Type`: `Enum` (Only available if `Collision` Geometry Flag is enabled)
+
+The type of collision node to generate.
+
+There are four values available, but the names and generated node types nodes vary depending on version of Godot you are using:
+
+Godot 3:
+- `StaticBody`
+- `Area`
+- `RigidBody` 
+- `KinematicBody`
+
+Godot 4:
+- `StaticBody3D`
+- `Area3D`
+- `RigidBody3D`
+- `CharacterBody3D`
+
+### `Properties`: `Dictionary`
+
+The default property values to assign to instances of the entity.
+
+Each key in the dictionary must be a `String`, and can have any value that can be parsed by Godot's `str_2_var()` (Godot 3) / `str_to_var()` (Godot 4) function.
 
 ## Organizing Entity Types
 
-A `GatorEntityCollection` is another `Resource` that simply contains a list of `GatorEntityDefinitions`.
+A `GatorEntityCollection` is another resource that simply contains a list of `GatorEntityDefinition` files.
 Only one `GatorEntityCollection` is strictly required, but multiple different collections can be created to organize entity definitions.
 
 Creating a `GatorEntityCollection` is done in the same way as creating a `GatorEntityDefinition`.
@@ -93,8 +169,10 @@ With the collection open in the Inspector, add entity definition files to the `E
 
 ## Preparing the Godot Scene
 
-A `GatorScene` node will act as the parent for all scenes/nodes generated by the plugin for a given C3D data file.
+A `GatorScene` node will act as the parent for all scenes/nodes generated by the plugin for a given C3D scene file.
+
 The `GatorScene` node type should be available when adding a new node into a Godot scene.
+
 Multiple `GatorScene` nodes can be placed in the same scene, if desired. Each with different settings applied.
 
 `GatorScene` nodes have the following properties:
@@ -171,7 +249,7 @@ extends Resource
 
 ```gdscript
 class_name GatorScene
-extends Spatial
+extends Spatial (Godot 3) / Node3D (Godot 4)
 	signal build_progress # Emitted after each build step, provides build progress percentage as a float
 	signal build_success # Emitted when a build is successful
 	signal build_fail # Emitted when a build fails
