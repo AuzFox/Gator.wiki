@@ -453,6 +453,22 @@ Next, we'll set up the `coin_visuals` object properties like so:
 
 ![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_coin_visuals_c3d_properties.png?raw=true)
 
+With all these steps done, the Crocotile scene is finished.
+
+Save the scene as a `.crocotile` file into the Godot project, with the path `res://c3d/example_coin.crocotile`.
+
+### Preparing the Godot Scene
+
+Back in Godot, a `GatorScene` node should be added to the scene and configured like this:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_gatorscene.png?raw=true)
+
+Nothing too special here, we've just set the Data File property to the `crocotile` file, set the Entity Collection to our `example_collection.tres` from earlier, and created a default material.
+
+The default material is a simple material that is unlit and has texture filtering disabled.
+
+Finally, the only thing left to do is build the scene!
+
 # Gator Callbacks
 
 During the final step of the build process, Gator will traverse the generated scene tree and call a special callback function on any applicable nodes.
