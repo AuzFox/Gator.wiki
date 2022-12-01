@@ -386,7 +386,7 @@ When the player enters the coin's `Area3D`, the coin will add to the player's sc
 
 To begin: let's create a `GatorEntityDefinition` file named `example_coin_def.tres` and a script extending `Area3D` called `example_coin.gd`.
 
-Configure `example_coin_def.tscn` like so:
+Configure `example_coin_def.tres` like so:
 
 ![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_def.png?raw=true)
 
