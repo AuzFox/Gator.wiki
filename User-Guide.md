@@ -463,7 +463,7 @@ Back in Godot, a `GatorScene` node should be added to the scene and configured l
 
 ![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_gatorscene.png?raw=true)
 
-Nothing too special here, we've just set the Data File property to the `crocotile` file, set the Entity Collection to our `example_collection.tres` from earlier, and created a default material.
+Nothing too special here, we've just set the Data File property to the `.crocotile` file, set the Entity Collection to our `example_collection.tres` from earlier, and created a default material.
 
 The default material is a simple material that is unlit and has texture filtering disabled.
 
