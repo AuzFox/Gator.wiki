@@ -13,6 +13,8 @@ This guide covers the process of integrating Gator into a Godot project, and can
 - [Preparing the Godot Scene](https://github.com/AuzFox/Gator/wiki/User-Guide/#preparing-the-godot-scene)
     - [`GatorScene` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorscene-properties)
 - [Creating Crocotile3D Scenes](https://github.com/AuzFox/Gator/wiki/User-Guide/#creating-crocotile3d-scenes)
+    - [Special Crocotile3D Object Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#special-crocotile3d-object-properties)
+    - [Exporting](https://github.com/AuzFox/Gator/wiki/User-Guide/#exporting)
 - [Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#building)
 - [Using Object Properties in Godot](https://github.com/AuzFox/Gator/wiki/User-Guide/#using-object-properties-in-godot)
 - [Gator Callbacks](https://github.com/AuzFox/Gator/wiki/User-Guide/#gator-callbacks)
@@ -175,7 +177,7 @@ Godot 4:
 
 The default property values to assign to instances of the entity.
 
-Each key in the dictionary must be a `String`, and can have any value that can be parsed by Godot's `str_2_var()` (Godot 3) / `str_to_var()` (Godot 4) function.
+Each key in the dictionary must be a `String`, and can have any value that can be parsed by Godot's `str2var()` (Godot 3) / `str_to_var()` (Godot 4) function.
 
 ## Organizing Entity Types
 
@@ -303,39 +305,88 @@ Godot 4:
 
 # Creating Crocotile3D Scenes
 
-In the Crocotile3D scene, at least 1 object and instance should be created.
-To associate an object with a Gator entity type, follow these steps:
-- In Crocotile3D's Scene panel, right-click the object (not the instance) and select `Properties`
-- Under the `Custom` section, create an Object property of type `String` with the name `gt-tag`
-	- For the property value, enter the `Entity Tag` of the desired Gator entity
-- Create an Instance property for each property that the Gator Entity defines
-	- Properties of type `int` and `float` should be set to the `Number` type
-	- Any other type must be set to the `String` type, and formatted according to `str2var()` parsing
+## Special Crocotile3D Object Properties
 
-Any Crocotile objects that lack a `gt-tag` property will be implicitly ignored by Gator.
+When creating a Crocotile3D scene to use with Gator, special properties can be given to objects in the scene to associate them with entities or give them functionality when built in Godot.
+
+To associate an object with a entity type defined by a `GatorEntityDefinition` file, follow these steps:
+- In Crocotile3D's Scene panel, right-click the object (not the instance) and select `Properties`.
+- Under the `Custom` section, create an Object property of type `String` with the name `gt-tag`.
+	- For the property value, enter the Entity Tag of the entity.
+- Create an Instance property for each property that the `GatorEntityDefinition` defines in its Properties dictionary.
+	- Properties of type `int` and `float` should be set to the `Number` type
+	- Any other type must be set to the `String` type, and formatted according to `str2var()`/`str_to_var()` parsing
+- Finally, set the desired values for any Instance properties created.
+
+Any Crocotile objects that lack a `gt-tag` property will be implicitly ignored by Gator. Ignored objects will not be included in the scene tree when built, unless they have a non-ignored child. In which case, they will be instanced as `Spatial`/`Node3D` nodes.
+
 Objects can also be explicitly ignored by giving them a `gt-ignore` Object property.
 
-If an object is given a `gt-empty` Object property instead, it will be instanced as a plain `Spatial` node in Godot.
+Any objects given a `gt-empty` Object property will be instanced as a plain `Spatial`/`Node3D` node in Godot.
 
-Finally, set the desired values for any properties on the instances in the scene.
+The `gt-geometry` Object property can be given to to an object to import its geometry without the need for creating a `GatorEntityDefinition` file.
 
-When all objects and instances have been configured, go to the `Scene` tab and select `Export Scene Data` from the `Scene` menu.
-Place the resulting file wherever you like, and be sure to set the `GatorScene`'s `Data File` property to the path to the file.
+The `gt-geometry` property must be a `String`, and its value can contain any of the following flags separated by commas:
+- `"visual"`: Generates a textured mesh from the object's geometry.
+- `"collision"`: Generates a collision mesh from the object's geometry.
+- `"all"`: Generates both visual and collision meshes.
+
+The `"collision"` or `"all"` flags can be given sub-flags, which define the shape and node type to use for collisions.
+
+These sub-flags are separated by colons (`:`), and can have the following values:
+- `"convex"`: Generates a convex collision shape for the mesh. _Default_
+- `"concave"`: Generates a convex collision shape for the mesh.
+- `"staticbody"`: Generates a `StaticBody`/`StaticBody3D` node. _Default_
+- `"area"`: Generates an `Area`/`Area3D` node.
+- `"rigidbody"`: Generates a `RigidBody`/`RigidBody3D` node.
+- `"kinematicbody"`: Generates a `KinematicBody` node. _Godot 3 Only_
+- `"characterbody"`: Generates a `CharacterBody3D` node. _Godot 4 Only_
+
+For example: to import a C3D object as a `StaticBody`/`StaticBody3D` with a concave shape and visual mesh:
+
+`"visual,collision:staticbody:concave"` or `"all:staticbody:concave"`
+
+## Exporting
+
+When all objects and instances have been configured, the scene or object data can be exported.
+
+To export only object data (does not allow for geometry importing):
+- Go to the `Scene` panel
+- Select `Export Scene Data` from the Scene menu.
+
+To export the scene (allows for geometry importing):
+- Save the scene using the `File` menu or by pressing `CTRL+S`.
+
+The resulting file can be placed wherever you like, it does not need to be inside your Godot project.
+However, doing so is recommended, as it keeps files for the project self-contained.
+
+**_NOTE:_**
+
+When placing a `.crocotile` file inside a Godot project, Godot will try (and fail) to import the file when loading the project.
+
+To avoid this, place the file in its own directory along with an empty file named `.gdignore`. This will prevent anything in that directory from being automatically imported by Godot.
 
 # Building
 
-With all other steps completed, select the configured `GatorScene` node in Godot to reveal the `Build` button in the 3D scene toolbar.
+With everything properly configured and all steps completed, select the `GatorScene` node in Godot to reveal the `Build` button in the 3D scene toolbar.
+
 Click `Build` to begin the build process, any errors will be printed to the `Output` console.
 
 # Using Object Properties in Godot
 
-If the root node of the Godot scene instanced by a `Scene` entity has a script attached, certain variables will automatically be assigned
-data from that entity's instance if they are declared.
+If the root node of the Godot scene (or a standalone node) instanced by a entity has a script attached, certain variables will automatically be assigned data from that entity's instance if they are declared.
+
 the following fields will be assigned:
 - `properties`: Will be assigned a `Dictionary` containing all instance property values.
 - `points`: Will be assigned a `Dictionary` containing all of the points defined by the object as local-space `Vector3` values.
 
-Note that an object's points are defined per C3D object, and not per instance. All instances of an object will contain the same set of points.
+**_NOTE:_**
+
+An object's points are defined per-C3D-object, and not per-instance. All instances of an object will contain the same set of points.
+
+## Entity Example
+
+(TODO)
 
 # Gator Callbacks
 
