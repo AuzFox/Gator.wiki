@@ -8,8 +8,10 @@ This guide covers the process of integrating Gator into a Godot project, and can
 - [Gator Workflow Overview](https://github.com/AuzFox/Gator/wiki/User-Guide/#gator-workflow-overview)
 - [Preparing Godot Assets](https://github.com/AuzFox/Gator/wiki/User-Guide/#preparing-godot-assets)
     - [Creating Entity Types](https://github.com/AuzFox/Gator/wiki/User-Guide/#creating-entity-types)
+        - [`GatorEntityDefinition` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorentitydefinition-properties)
     - [Organizing Entity Types](https://github.com/AuzFox/Gator/wiki/User-Guide/#organizing-entity-types)
     - [Preparing the Godot Scene](https://github.com/AuzFox/Gator/wiki/User-Guide/#preparing-the-godot-scene)
+        - [`GatorScene` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorscene-properties)
 - [Creating Crocotile3D Scenes](https://github.com/AuzFox/Gator/wiki/User-Guide/#creating-crocotile3d-scenes)
 - [Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#building)
 - [Using Object Properties in Godot](https://github.com/AuzFox/Gator/wiki/User-Guide/#using-object-properties-in-godot)
@@ -53,6 +55,8 @@ For further reading about how resources work in Godot, see the [Additional Infor
 
 ## Creating Entity Types
 
+The primary way to associate an object in Crocotile with Godot nodes/scripts is to create `GatorEntityDefinition` files using the Godot editor.
+
 A `GatorEntityDefinition` is a resource that defines the properties an entity will be assigned when the plugin builds the Crocotile scene.
 
 To create a new `GatorEntityDefinition` file:
@@ -72,13 +76,13 @@ To assign values to the file, double-click it to open the Inspector.
 Entity definitions have quite a few properties, but not all of them are used at once.
 Each property is explained below:
 
-### `Entity Tag`: `String`
+### Entity Tag
 
-The Entity Tag is a `String` that contains a unique name for the entity type.
+The Entity Tag is a `String` that represents a unique name for the entity type.
 
 The name can be anything you want, but it is recommended to name the entity after the object it represents. For example, when defining a coin pickup entity for a platformer game, you could name it "Coin".
 
-### `Instance Type`: `Enum`
+### Instance Type
 
 The Instance Type of an entity determines how it should be instanced when built.
 
@@ -86,9 +90,11 @@ There are two values available:
 - `Scene`: Entities with this type will instance a saved Godot scene.
 - `Node`: Entities with this type instance standalone nodes of any build-in type. For example, an Area (Godot 3)/Area3D (Godot 4).
 
-When a instance type is selected, the Inspector will update with new properties that pertain to that type.
+When an instance type is selected, the Inspector will update with new properties that pertain to that type.
 
-### `Scene`: `PackedScene` (Only available with `Scene` Instance Type)
+### Scene
+
+_Only available with `Scene` Instance Type_
 
 This is a reference to the saved Godot scene to instance.
 
@@ -98,7 +104,9 @@ The data type that Godot uses for saved scenes is the `PackedScene` type, they c
 
 For links to the official Godot documentation on `PackedScene`s, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section.
 
-### `Node Type`: `String` (Only available with `Node` Instance Type)
+### Node Type
+
+_Only available with `Node` Instance Type_
 
 The type of built-in node to instance.
 
@@ -111,7 +119,9 @@ In Godot 3, this property is just a plain `String`. Set it by typing the name of
 In Godot 4, clicking this property field will open a type selection dialog window.
 Only types descending from Node should be used!
 
-### `Node Script`: `Script` (Only available with `Node` Instance Type)
+### Node Script
+
+_Only available with `Node` Instance Type_
 
 The script to attach to the instanced node.
 
@@ -119,7 +129,7 @@ The script to attach to the instanced node.
 
 This property is optional. If no script is assigned, no script will be attached.
 
-### `Geometry Flags`: `Flags`
+### Geometry Flags
 
 Flags for importing Crocotile3D geometry.
 
@@ -127,15 +137,23 @@ There are two flags available:
 - `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D object.
 - `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D object.
 
-### `Collision Shape`: `Enum` (Only available if `Collision` Geometry Flag is enabled)
+### Collision Shape
+
+_Only available if `Collision` Geometry Flag is enabled_
 
 The type of collision shape to generate.
 
 There are two values available:
-- `Convex` (default)
+- `Convex`
 - `Concave`
 
-### `Collision Type`: `Enum` (Only available if `Collision` Geometry Flag is enabled)
+**_NOTE:_**
+
+Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+
+### Collision Type
+
+_Only available if `Collision` Geometry Flag is enabled_
 
 The type of collision node to generate.
 
@@ -153,7 +171,7 @@ Godot 4:
 - `RigidBody3D`
 - `CharacterBody3D`
 
-### `Properties`: `Dictionary`
+### Properties
 
 The default property values to assign to instances of the entity.
 
@@ -161,25 +179,127 @@ Each key in the dictionary must be a `String`, and can have any value that can b
 
 ## Organizing Entity Types
 
+After creating the necessary `GatorEntityDefinition` files, they must be placed in a `GatorEntityCollection`.
+
 A `GatorEntityCollection` is another resource that simply contains a list of `GatorEntityDefinition` files.
-Only one `GatorEntityCollection` is strictly required, but multiple different collections can be created to organize entity definitions.
+Only one `GatorEntityCollection` is strictly required for a project, but multiple different collections can be created to better organize entity definitions.
 
 Creating a `GatorEntityCollection` is done in the same way as creating a `GatorEntityDefinition`.
+
 With the collection open in the Inspector, add entity definition files to the `Entity Definitions` array.
 
 ## Preparing the Godot Scene
 
+With all entity definitions and collections configured, it's time to set up the Godot scene.
+
+The key component for building the Crocotile scene in a Godot scene is to create a `GatorScene` node.
+
 A `GatorScene` node will act as the parent for all scenes/nodes generated by the plugin for a given C3D scene file.
 
-The `GatorScene` node type should be available when adding a new node into a Godot scene.
+The `GatorScene` node type should be available when adding a new node into the scene tree.
 
-Multiple `GatorScene` nodes can be placed in the same scene, if desired. Each with different settings applied.
+Multiple `GatorScene` nodes can be placed in the same Godot scene, if desired. Each with different settings applied.
 
-`GatorScene` nodes have the following properties:
-- `Data File`: A reference to the scene data file exported from Crocotile3D
-- `Entity Collection`: The `GatorEntityCollection` to use when building the entities in the data file
-- `Scene Scale`: A multiplier for the scale of the C3D's coordinate system. A setting of 1 will build the scene at 1:1 scale
-- `Use Global Origin`: When enabled, Godot's world origin will be used as the origin point for all instanced scenes/nodes, rather than the `GatorScene`'s origin
+### `GatorScene` Properties
+
+### Data File
+
+A path to the scene file exported from Crocotile3D.
+
+This can point to either a `.txt` file containing only the C3D object data, or a `.crocotile` scene file.
+`.crocotile` files allow for more options when building, such as geometry importing.
+
+### Entity Collection
+
+The `GatorEntityCollection` to use when building the entities in the Data File.
+
+### Scene Scale
+
+A multiplier for the scale of the C3D's coordinate system. A setting of 1 will build the scene at 1:1 scale.
+
+### Use Global Origin
+
+When enabled, Godot's world origin will be used as the origin point for all instanced scenes/nodes, rather than the `GatorScene`'s position.
+
+### Scene Geometry Flags
+
+Flags for importing Crocotile3D geometry that does not belong to any object.
+
+There are two flags available:
+- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D scene.
+- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D scene.
+
+### Textures Directory
+
+_Only available if `Visual` Scene Geometry Flag is enabled_
+
+The path to a directory containing textures and materials to use when building the visual mesh.
+If no path is specified, the texture/tileset data embedded into the `.crocotile` file will be loaded instead, and the material defined in the Default Material property will be used.
+
+Textures in this directory must have the same names and file extensions as the ones used in the `.crocotile` file in order to be loaded.
+
+If a material has the same name as a texture used in a tileset (minus the file extension), it will be used for any faces using that tileset.
+
+### Embedded Texture Flags
+
+_Godot 3 only_
+
+_Only available if `Visual` Scene Geometry Flag is enabled_
+
+Flags to use for any embedded textures loaded from the `.crocotile` file.
+
+This property does not exist in Godot 4, as these flags are set per-material in that version, rather than per-texture.
+
+### Default Material
+
+_Only available if `Visual` Scene Geometry Flag is enabled_
+
+The default material to use for the visual mesh.
+If no unique material is loaded for a given tileset/texture, a copy of this material will be used instead.
+
+No texture needs to be assigned to this material, as each tileset's texture will automatically be assigned to each copy.
+
+### Default Albedo Uniform
+
+_Only available if `Visual` Scene Geometry Flag is enabled and the Default Material is a `ShaderMaterial`_
+
+The name of the shader uniform to use to pass the tileset texture to the shader of the Default Material. 
+
+If left as an empty `String`, no attempt will be made to set a texture uniform.
+
+### Scene Collision Shape
+
+_Only available if `Collision` Scene Geometry Flag is enabled_
+
+The type of collision shape to generate for the scene collision mesh.
+
+There are two values available:
+- `Convex`
+- `Concave`
+
+**_NOTE:_**
+
+Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+
+### Scene Collision Type
+
+_Only available if `Collision` Scene Geometry Flag is enabled_
+
+The type of collision node to generate for the scene collision mesh.
+
+There are four values available, but the names and generated node types nodes vary depending on version of Godot you are using:
+
+Godot 3:
+- `StaticBody`
+- `Area`
+- `RigidBody` 
+- `KinematicBody`
+
+Godot 4:
+- `StaticBody3D`
+- `Area3D`
+- `RigidBody3D`
+- `CharacterBody3D`
 
 # Creating Crocotile3D Scenes
 
