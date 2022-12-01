@@ -88,7 +88,7 @@ The Instance Type of an entity determines how it should be instanced when built.
 
 There are two values available:
 - `Scene`: Entities with this type will instance a saved Godot scene.
-- `Node`: Entities with this type instance standalone nodes of any build-in type. For example, an Area (Godot 3)/Area3D (Godot 4).
+- `Node`: Entities with this type instance standalone nodes of any build-in type.
 
 When an instance type is selected, the Inspector will update with new properties that pertain to that type.
 
