@@ -128,9 +128,7 @@ _Only available with `Node` Instance Type_
 
 The script to attach to the instanced node.
 
-**_NOTE:_**
-
-This property is optional. If no script is assigned, no script will be attached.
+**_NOTE:_** This property is optional. If no script is assigned, no script will be attached.
 
 ### Geometry Flags
 
@@ -150,9 +148,7 @@ There are two values available:
 - `Convex`
 - `Concave`
 
-**_NOTE:_**
-
-Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+**_NOTE:_** Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
 
 ### Collision Type
 
@@ -224,17 +220,7 @@ A multiplier for the scale of the C3D's coordinate system. A setting of 1 will b
 
 When enabled, Godot's world origin will be used as the origin point for all instanced scenes/nodes, rather than the `GatorScene`'s position.
 
-### Scene Geometry Flags
-
-Flags for importing Crocotile3D geometry that does not belong to any object.
-
-There are two flags available:
-- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D scene.
-- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D scene.
-
 ### Textures Directory
-
-_Only available if `Visual` Scene Geometry Flag is enabled_
 
 The path to a directory containing textures and materials to use when building the visual mesh.
 If no path is specified, the texture/tileset data embedded into the `.crocotile` file will be loaded instead, and the material defined in the Default Material property will be used.
@@ -245,17 +231,13 @@ If a material has the same name as a texture used in a tileset (minus the file e
 
 ### Embedded Texture Flags
 
-_Godot 3 only_
-
-_Only available if `Visual` Scene Geometry Flag is enabled_
+_Only available in Godot 3_
 
 Flags to use for any embedded textures loaded from the `.crocotile` file.
 
 This property does not exist in Godot 4, as these flags are set per-material in that version, rather than per-texture.
 
 ### Default Material
-
-_Only available if `Visual` Scene Geometry Flag is enabled_
 
 The default material to use for the visual mesh.
 If no unique material is loaded for a given tileset/texture, a copy of this material will be used instead.
@@ -264,11 +246,19 @@ No texture needs to be assigned to this material, as each tileset's texture will
 
 ### Default Albedo Uniform
 
-_Only available if `Visual` Scene Geometry Flag is enabled and the Default Material is a `ShaderMaterial`_
+_Only available if the Default Material is a `ShaderMaterial`_
 
 The name of the shader uniform to use to pass the tileset texture to the shader of the Default Material. 
 
 If left as an empty `String`, no attempt will be made to set a texture uniform.
+
+### Scene Geometry Flags
+
+Flags for importing Crocotile3D geometry that does not belong to any object.
+
+There are two flags available:
+- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D scene.
+- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D scene.
 
 ### Scene Collision Shape
 
@@ -280,9 +270,7 @@ There are two values available:
 - `Convex`
 - `Concave`
 
-**_NOTE:_**
-
-Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+**_NOTE:_** Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
 
 ### Scene Collision Type
 
@@ -371,6 +359,8 @@ To avoid this, place the file in its own directory along with an empty file name
 
 With everything properly configured and all steps completed, select the `GatorScene` node in Godot to reveal the `Build` button in the 3D scene toolbar.
 
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_build_btn.png?raw=true)
+
 Click `Build` to begin the build process, any errors will be printed to the `Output` console.
 
 # Using Object Properties in Godot
@@ -381,13 +371,87 @@ the following fields will be assigned:
 - `properties`: Will be assigned a `Dictionary` containing all instance property values.
 - `points`: Will be assigned a `Dictionary` containing all of the points defined by the object as local-space `Vector3` values.
 
-**_NOTE:_**
-
-An object's points are defined per-C3D-object, and not per-instance. All instances of an object will contain the same set of points.
+**_NOTE:_** An object's points are defined per-C3D-object, and not per-instance. All instances of an object will contain the same set of points.
 
 ## Entity Example
 
-(TODO)
+**_NOTE:_** This example assumes you are using Godot 4, but the concepts can easily be transferred to Godot 3 projects.
+
+For this example, we will be creating a simple coin pickup entity for a hypothetical platformer game.
+
+The entity will instance an Area3D node with `CollisionShape3D` and `MeshInstance3D` children.
+When the player enters the coin's `Area3D`, the coin will add to the player's score and delete itself.
+
+### Creating the Godot Assets
+
+To begin: let's create a `GatorEntityDefinition` file named `example_coin_def.tres` and a script extending `Area3D` called `example_coin.gd`.
+
+Configure `example_coin_def.tscn` like so:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_def.png?raw=true)
+
+Here, we are using the `Node` Instance type to spawn an Area3D node and attach the `example_coin.gd` script. (More on the script later.)
+
+We have enabled the `Collision` Geometry Flag so that the geometry from the C3D object will be used as the `Area3D`'s hitbox.
+
+Note that since we are spawning an `Area3D` directly, the Collision Type setting will be overridden. However, setting it to `Area3D` makes things more clear.
+
+Lastly, the entity has a custom property called `value` with a default value of 1, which will be used in the script.
+
+For the next step, we will create a `GatorEntityCollection` called `example_collection.tres`, and add `example_coin_def.tres` to it.
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_collection.png?raw=true)
+
+Lastly, we can fill in the `example_coin.gd` as follows:
+```gdscript
+extends Area3D
+
+var properties: Dictionary # properties assigned by Gator
+var value: int # actual pickup value
+var mesh: MeshInstance3D # visual mesh child
+
+func _init() -> void:
+	# extract the "value" property
+	if "value" in properties:
+		value = properties["value"]
+	
+	# get a reference to the visual mesh
+	mesh = get_node("coin_visuals/mesh")
+	
+	# register our body_entered signal handler
+	body_entered.connect(on_body_entered)
+
+func _process(delta: float) -> void:
+	# spin the visual mesh around
+	mesh.rotate_y(deg_to_rad(360) * delta)
+
+func on_body_entered(body: Node) -> void:
+	# if the body entering this area has a "score" variable,
+	# add our value to it
+	if "score" in body:
+		body.score += value
+	
+	# destroy ourselves
+	queue_free()
+```
+
+### Creating the Crocotile3D Scene
+
+In Crocotile3D, lets build a simple scene that looks like this:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_c3d_scene.png?raw=true)
+
+This scene contains two objects, one called `coin` which will be linked to our `example_coin_def.tres`, and another called `coin_visuals` which will contain the coin's visual mesh.
+
+Open the `coin` object's properties, and add the following properties:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_coin_c3d_properties.png?raw=true)
+
+It's hard to see the underscore from the screenshot, but the `gt-tag` value is `"example_coin"`, matching the Entity Tag from our `GatorEntityDefinition`.
+
+Next, we'll set up the `coin_visuals` object properties like so:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_coin_visuals_c3d_properties.png?raw=true)
 
 # Gator Callbacks
 
@@ -404,9 +468,15 @@ This callback can be used to perform any task the user may want, such as additio
 ```gdscript
 class_name GatorEntityDefinition
 extends Resource
-    var entity_tag: String # The unique name for this entity type
-    var scene: PackedScene # The Godot scene to instance for this entity
-    var properties: Dictionary # The default property values to assign to the entity
+    var entity_tag: String
+    var instance_type: int
+    var scene: PackedScene
+    var geometry_flags: int
+    var collision_shape: int
+    var collision_type: int
+    var node_type: String
+    var node_script: Script
+    var properties: Dictionary
 ```
 
 ### GatorEntityCollection
@@ -414,7 +484,7 @@ extends Resource
 ```gdscript
 class_name GatorEntityCollection
 extends Resource
-    var entity_definitions: Array[GatorEntityDefinition] # The entity definitions to use in the collection
+    var entity_definitions: Array[GatorEntityDefinition]
 ```
 
 ### GatorScene
@@ -422,16 +492,23 @@ extends Resource
 ```gdscript
 class_name GatorScene
 extends Spatial (Godot 3) / Node3D (Godot 4)
-	signal build_progress # Emitted after each build step, provides build progress percentage as a float
-	signal build_success # Emitted when a build is successful
-	signal build_fail # Emitted when a build fails
+    signal build_progress # Emitted after each build step, provides build progress percentage as a float
+    signal build_success # Emitted when a build is successful
+    signal build_fail # Emitted when a build fails
 
-	var data_file: String # The path to the C3D scene data file to build
-	var entity_collection: GatorEntityCollection # The entity collection to use during builds
-	var scene_scale: float # Scale factor for the C3D scene
-	var use_global_origin: bool # If true, use Godot's global origin as the C3D scene origin
+    var data_file: String
+    var entity_collection: GatorEntityCollection
+    var scene_scale: float
+    var use_global_origin: bool
+    var textures_directory: String
+    var embedded_texture_flags: int # only available in Godot 3
+    var default_material: Material
+    var default_albedo_uniform: String
+    var scene_geometry_flags: int
+    var scene_collision_shape: int
+    var scene_collision_type: int
 
-	func build() -> void # Begin building the C3D scene. Listen to build_* signals for build status
+    func build() -> void # Begin building the C3D scene. Listen to build_* signals for build status
 ```
 
 # Additional Information
