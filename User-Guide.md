@@ -336,7 +336,7 @@ The `"collision"` or `"all"` flags can be given sub-flags, which define the shap
 
 These sub-flags are separated by colons (`:`), and can have the following values:
 - `"convex"`: Generates a convex collision shape for the mesh. _Default_
-- `"concave"`: Generates a convex collision shape for the mesh.
+- `"concave"`: Generates a concave collision shape for the mesh.
 - `"staticbody"`: Generates a `StaticBody`/`StaticBody3D` node. _Default_
 - `"area"`: Generates an `Area`/`Area3D` node.
 - `"rigidbody"`: Generates a `RigidBody`/`RigidBody3D` node.
