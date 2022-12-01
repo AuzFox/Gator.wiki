@@ -410,7 +410,7 @@ extends Area3D
 var value: int # actual pickup value
 @onready var mesh: MeshInstance3D = $coin_visuals/mesh # visual mesh child
 
-func _init() -> void:
+func _ready() -> void:
 	# extract the "value" property
 	if "value" in properties:
 		value = properties["value"]
