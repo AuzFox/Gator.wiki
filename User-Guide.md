@@ -17,6 +17,7 @@ This guide covers the process of integrating Gator into a Godot project, and can
     - [Exporting](https://github.com/AuzFox/Gator/wiki/User-Guide/#exporting)
 - [Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#building)
 - [Using Object Properties in Godot](https://github.com/AuzFox/Gator/wiki/User-Guide/#using-object-properties-in-godot)
+    - [Entity Example](https://github.com/AuzFox/Gator/wiki/User-Guide/#entity-example)
 - [Gator Callbacks](https://github.com/AuzFox/Gator/wiki/User-Guide/#gator-callbacks)
 - [Class Reference](https://github.com/AuzFox/Gator/wiki/User-Guide/#class-reference)
     - [`GatorEntityDefinition`](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorentitydefinition)
@@ -305,8 +306,6 @@ Godot 4:
 
 # Creating Crocotile3D Scenes
 
-## Special Crocotile3D Object Properties
-
 When creating a Crocotile3D scene to use with Gator, special properties can be given to objects in the scene to associate them with entities or give them functionality when built in Godot.
 
 To associate an object with a entity type defined by a `GatorEntityDefinition` file, follow these steps:
@@ -317,6 +316,8 @@ To associate an object with a entity type defined by a `GatorEntityDefinition` f
 	- Properties of type `int` and `float` should be set to the `Number` type
 	- Any other type must be set to the `String` type, and formatted according to `str2var()`/`str_to_var()` parsing
 - Finally, set the desired values for any Instance properties created.
+
+## Special Crocotile3D Object Properties
 
 Any Crocotile objects that lack a `gt-tag` property will be implicitly ignored by Gator. Ignored objects will not be included in the scene tree when built, unless they have a non-ignored child. In which case, they will be instanced as `Spatial`/`Node3D` nodes.
 
@@ -374,7 +375,7 @@ Click `Build` to begin the build process, any errors will be printed to the `Out
 
 # Using Object Properties in Godot
 
-If the root node of the Godot scene (or a standalone node) instanced by a entity has a script attached, certain variables will automatically be assigned data from that entity's instance if they are declared.
+If the root node of the Godot scene (or a standalone node) instanced by an entity has a script attached, certain variables will automatically be assigned data from that entity's instance if they are declared.
 
 the following fields will be assigned:
 - `properties`: Will be assigned a `Dictionary` containing all instance property values.
@@ -390,11 +391,11 @@ An object's points are defined per-C3D-object, and not per-instance. All instanc
 
 # Gator Callbacks
 
-If a `Scene` entity has a `tool` script attached to the toplevel node in it's scene, Gator will call a special callback.
+During the final step of the build process, Gator will traverse the generated scene tree and call a special callback function on any applicable nodes.
 
-The function `_on_build_completed()` will be called after the C3D scene has been finalized, in parent -> child order.
+The node must have a script attached to it, the script must be a `tool` script (if building in the editor), and the script must define a `_on_build_completed()` function.
 
-This can be used to perform additional configuration on the scene, or any other task the user may want.
+This callback can be used to perform any task the user may want, such as additional configuration on the scene.
 
 # Class Reference
 
@@ -440,3 +441,5 @@ extends Spatial (Godot 3) / Node3D (Godot 4)
 For information about resources in Godot, check out the following links:
 - [Official Godot Tutorial on Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html)
 - [Godot Documentation for the `Resource` Class](https://docs.godotengine.org/en/stable/classes/class_resource.html)
+
+[Official Godot Documentation for the `PackedScene` Class](https://docs.godotengine.org/en/stable/classes/class_packedscene.html)
