@@ -10,8 +10,8 @@ This guide covers the process of integrating Gator into a Godot project, and can
     - [Creating Entity Types](https://github.com/AuzFox/Gator/wiki/User-Guide/#creating-entity-types)
         - [`GatorEntityDefinition` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorentitydefinition-properties)
     - [Organizing Entity Types](https://github.com/AuzFox/Gator/wiki/User-Guide/#organizing-entity-types)
-    - [Preparing the Godot Scene](https://github.com/AuzFox/Gator/wiki/User-Guide/#preparing-the-godot-scene)
-        - [`GatorScene` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorscene-properties)
+- [Preparing the Godot Scene](https://github.com/AuzFox/Gator/wiki/User-Guide/#preparing-the-godot-scene)
+    - [`GatorScene` Properties](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorscene-properties)
 - [Creating Crocotile3D Scenes](https://github.com/AuzFox/Gator/wiki/User-Guide/#creating-crocotile3d-scenes)
 - [Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#building)
 - [Using Object Properties in Godot](https://github.com/AuzFox/Gator/wiki/User-Guide/#using-object-properties-in-godot)
@@ -188,7 +188,7 @@ Creating a `GatorEntityCollection` is done in the same way as creating a `GatorE
 
 With the collection open in the Inspector, add entity definition files to the `Entity Definitions` array.
 
-## Preparing the Godot Scene
+# Preparing the Godot Scene
 
 With all entity definitions and collections configured, it's time to set up the Godot scene.
 
