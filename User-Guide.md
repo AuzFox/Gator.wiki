@@ -406,17 +406,14 @@ Lastly, we can fill in the `example_coin.gd` as follows:
 ```gdscript
 extends Area3D
 
-var properties: Dictionary # properties assigned by Gator
+@export var properties: Dictionary # properties assigned by Gator
 var value: int # actual pickup value
-var mesh: MeshInstance3D # visual mesh child
+@onready var mesh: MeshInstance3D = $coin_visuals/mesh # visual mesh child
 
 func _init() -> void:
 	# extract the "value" property
 	if "value" in properties:
 		value = properties["value"]
-	
-	# get a reference to the visual mesh
-	mesh = get_node("coin_visuals/mesh")
 	
 	# register our body_entered signal handler
 	body_entered.connect(on_body_entered)
