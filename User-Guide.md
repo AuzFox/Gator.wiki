@@ -239,7 +239,7 @@ This property does not exist in Godot 4, as these flags are set per-material in 
 
 ### Default Material
 
-The default material to use for the visual mesh.
+The default material to use for any visual meshes.
 If no unique material is loaded for a given tileset/texture, a copy of this material will be used instead.
 
 No texture needs to be assigned to this material, as each tileset's texture will automatically be assigned to each copy.
