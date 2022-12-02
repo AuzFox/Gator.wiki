@@ -222,7 +222,7 @@ When enabled, Godot's world origin will be used as the origin point for all inst
 
 ### Textures Directory
 
-The path to a directory containing textures and materials to use when building the visual mesh.
+The path to a directory containing textures and materials to use when building any visual meshes.
 If no path is specified, the texture/tileset data embedded into the `.crocotile` file will be loaded instead, and the material defined in the Default Material property will be used.
 
 Textures in this directory must have the same names and file extensions as the ones used in the `.crocotile` file in order to be loaded.
