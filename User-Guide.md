@@ -18,11 +18,9 @@ This guide covers the process of integrating Gator into a Godot project, and can
 - [Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#building)
 - [Using Object Properties in Godot](https://github.com/AuzFox/Gator/wiki/User-Guide/#using-object-properties-in-godot)
     - [Entity Example](https://github.com/AuzFox/Gator/wiki/User-Guide/#entity-example)
-- [Gator Callbacks](https://github.com/AuzFox/Gator/wiki/User-Guide/#gator-callbacks)
-- [Class Reference](https://github.com/AuzFox/Gator/wiki/User-Guide/#class-reference)
-    - [`GatorEntityDefinition`](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorentitydefinition)
-    - [`GatorEntityCollection`](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorentitycollection)
-    - [`GatorScene`](https://github.com/AuzFox/Gator/wiki/User-Guide/#gatorscene)
+- [Advanced Features](https://github.com/AuzFox/Gator/wiki/User-Guide/#advanced-features)
+    - [Gator Callbacks](https://github.com/AuzFox/Gator/wiki/User-Guide/#gator-callbacks)
+    - [Runtime Building](https://github.com/AuzFox/Gator/wiki/User-Guide/#runtime-building)
 - [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information)
 
 # Installation
@@ -466,7 +464,11 @@ The default material is a simple material that is unlit and has texture filterin
 
 Finally, the only thing left to do is build the scene!
 
-# Gator Callbacks
+# Advanced Features
+
+Gator has a few features that probably won't be needed for every use case, 
+
+## Gator Callbacks
 
 During the final step of the build process, Gator will traverse the generated scene tree and call a special callback function on any applicable nodes.
 
@@ -474,59 +476,11 @@ The node must have a script attached to it, the script must be a `tool` script (
 
 This callback can be used to perform any task the user may want, such as additional configuration on the scene.
 
-# Class Reference
+## Runtime Building
 
-### GatorEntityDefinition
-
-```gdscript
-class_name GatorEntityDefinition
-extends Resource
-    var entity_tag: String
-    var instance_type: int
-    var scene: PackedScene
-    var geometry_flags: int
-    var collision_shape: int
-    var collision_type: int
-    var node_type: String
-    var node_script: Script
-    var properties: Dictionary
-```
-
-### GatorEntityCollection
-
-```gdscript
-class_name GatorEntityCollection
-extends Resource
-    var entity_definitions: Array[GatorEntityDefinition]
-```
-
-### GatorScene
-
-```gdscript
-class_name GatorScene
-extends Spatial (Godot 3) / Node3D (Godot 4)
-    signal build_progress # Emitted after each build step, provides build progress percentage as a float
-    signal build_success # Emitted when a build is successful
-    signal build_fail # Emitted when a build fails
-
-    var data_file: String
-    var entity_collection: GatorEntityCollection
-    var scene_scale: float
-    var use_global_origin: bool
-    var textures_directory: String
-    var embedded_texture_flags: int # only available in Godot 3
-    var default_material: Material
-    var default_albedo_uniform: String
-    var scene_geometry_flags: int
-    var scene_collision_shape: int
-    var scene_collision_type: int
-
-    func build() -> void # Begin building the C3D scene. Listen to build_* signals for build status
-```
+**_TODO_**
 
 # Additional Information
-
-### 
 
 For information about resources in Godot, check out the following links:
 - [Official Godot Tutorial on Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html)
