@@ -463,7 +463,7 @@ The default material is a simple material that is unlit and has texture filterin
 
 Finally, the only thing left to do is build the scene and test the entity!
 
-Here's what the custom entity looks like in action, after adding a aimple player character, GUI, and floor to the scene:
+Here's what the custom entity looks like in action, after adding a simple player character, GUI, and floor to the scene:
 
 ![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_demo.gif?raw=true)
 
