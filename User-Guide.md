@@ -42,17 +42,9 @@ Gator is quite flexible with how entities are set up, but as a rule of thumb: co
 
 # Preparing Godot Assets
 
-**_NOTE:_**
-
-Before explaining the way Gator entities are defined, it is important to understand the basics of resources in Godot.
-
-In essence: resources are *data containers*. They can contain any GDScript built-in data type, can be saved/loaded from disk, and can easily be edited inside the Godot editor.
-
-Godot has many built-in resource types, including things like textures and fonts, but also allows the user to define custom resources with their own custom properties.
-
-Gator makes use of a few custom resource types (namely `GatorEntityDefinition` and `GatorEntityCollection`, detailed in the following sections) to store information about entities the user creates.
-
-For further reading about how resources work in Godot, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section.
+**_NOTE:_** |
+---|
+Before explaining the way Gator entities are defined, it is important to understand the basics of resources in Godot. In essence: resources are *data containers*. They can contain any GDScript built-in data type, can be saved/loaded from disk, and can easily be edited inside the Godot editor. Godot has many built-in resource types, including things like textures and fonts, but also allows the user to define custom resources with their own custom properties. Gator makes use of a few custom resource types (namely `GatorEntityDefinition` and `GatorEntityCollection`, detailed in the following sections) to store information about entities the user creates. For further reading about how resources work in Godot, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section. |
 
 ## Creating Entity Types
 
@@ -87,9 +79,10 @@ The name can be anything you want, but it is recommended to name the entity afte
 
 The Instance Type of an entity determines how it should be instanced when built.
 
-There are two values available:
-- `Scene`: Entities with this type will instance a saved Godot scene.
-- `Node`: Entities with this type instance standalone nodes of any build-in type.
+Type | Description
+--- | ---
+`Scene` | Entities with this type will instance a saved Godot scene.
+`Node` | Entities with this type instance standalone nodes of any build-in type.
 
 When an instance type is selected, the Inspector will update with new properties that pertain to that type.
 
@@ -99,11 +92,9 @@ _Only available with `Scene` Instance Type_
 
 This is a reference to the saved Godot scene to instance.
 
-**_NOTE:_**
-
-The data type that Godot uses for saved scenes is the `PackedScene` type, they can be assigned by dragging a scene file into the property slot in the Inspector.
-
-For links to the official Godot documentation on `PackedScene`s, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section.
+**_NOTE:_** |
+--- |
+The data type that Godot uses for saved scenes is the `PackedScene` type, they can be assigned by dragging a scene file into the property slot in the Inspector. For links to the official Godot documentation on `PackedScene`s, see the [Additional Information](https://github.com/AuzFox/Gator/wiki/User-Guide/#additional-information) section. |
 
 ### Node Type
 
@@ -111,14 +102,9 @@ _Only available with `Node` Instance Type_
 
 The type of built-in node to instance.
 
-**_NOTE:_**
-
-This property is set differently depending on the version of Godot you are using.
-
-In Godot 3, this property is just a plain `String`. Set it by typing the name of the desired node type. (Case-sensitive)
-
-In Godot 4, clicking this property field will open a type selection dialog window.
-Only types descending from Node should be used!
+**_NOTE:_** |
+--- |
+This property is set differently depending on the version of Godot you are using. In Godot 3, this property is just a plain `String`. Set it by typing the name of the desired node type. (Case-sensitive.) In Godot 4, clicking this property field will open a type selection dialog window. Only types descending from Node should be used! |
 
 ### Node Script
 
@@ -126,15 +112,18 @@ _Only available with `Node` Instance Type_
 
 The script to attach to the instanced node.
 
-**_NOTE:_** This property is optional. If no script is assigned, no script will be attached.
+**_NOTE:_** |
+--- |
+This property is optional. If no script is assigned, no script will be attached. |
 
 ### Geometry Flags
 
 Flags for importing Crocotile3D geometry.
 
-There are two flags available:
-- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D object.
-- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D object.
+Flag | Description
+--- | ---
+`Visual` | When enabled, a textured mesh is generated using the geometry from the C3D object.
+`Collision` | When enabled, a collision mesh is generated using the geometry from the C3D object.
 
 ### Collision Shape
 
@@ -142,11 +131,14 @@ _Only available if `Collision` Geometry Flag is enabled_
 
 The type of collision shape to generate.
 
-There are two values available:
-- `Convex`
-- `Concave`
+Type | Description
+--- | ---
+`Convex` | Collision shape that can only hold convex geometry.
+`Concave` | Collision shape that can hold both convex and concave geometry.
 
-**_NOTE:_** Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+**_NOTE:_** |
+--- |
+Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry. |
 
 ### Collision Type
 
@@ -156,17 +148,12 @@ The type of collision node to generate.
 
 There are four values available, but the names and generated node types nodes vary depending on version of Godot you are using:
 
-Godot 3:
-- `StaticBody`
-- `Area`
-- `RigidBody` 
-- `KinematicBody`
-
-Godot 4:
-- `StaticBody3D`
-- `Area3D`
-- `RigidBody3D`
-- `CharacterBody3D`
+Godot 3 | Godot 4
+--- | ---
+`StaticBody` | `StaticBody3D`
+`Area` | `Area3D`
+`RigidBody` | `RigidBody3D`
+`KinematicBody` | `CharacterBody3D`
 
 ### Properties
 
@@ -254,9 +241,10 @@ If left as an empty `String`, no attempt will be made to set a texture uniform.
 
 Flags for importing Crocotile3D geometry that does not belong to any object.
 
-There are two flags available:
-- `Visual`: When enabled, a textured mesh is generated using the geometry from the C3D scene.
-- `Collision`: When enabled, a collision mesh is generated using the geometry from the C3D scene.
+Flag | Description
+--- | ---
+`Visual` | When enabled, a textured mesh is generated using the geometry from the C3D scene.
+`Collision` | When enabled, a collision mesh is generated using the geometry from the C3D scene.
 
 ### Scene Collision Shape
 
@@ -264,11 +252,14 @@ _Only available if `Collision` Scene Geometry Flag is enabled_
 
 The type of collision shape to generate for the scene collision mesh.
 
-There are two values available:
-- `Convex`
-- `Concave`
+Type | Description
+--- | ---
+`Convex` | Collision shape that can only hold convex geometry.
+`Concave` | Collision shape that can hold both convex and concave geometry.
 
-**_NOTE:_** Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry.
+**_NOTE:_** |
+--- |
+Convex collision shapes are generally faster performance-wise, but cannot contain any concave geometry. |
 
 ### Scene Collision Type
 
@@ -278,17 +269,12 @@ The type of collision node to generate for the scene collision mesh.
 
 There are four values available, but the names and generated node types nodes vary depending on version of Godot you are using:
 
-Godot 3:
-- `StaticBody`
-- `Area`
-- `RigidBody` 
-- `KinematicBody`
-
-Godot 4:
-- `StaticBody3D`
-- `Area3D`
-- `RigidBody3D`
-- `CharacterBody3D`
+Godot 3 | Godot 4
+--- | ---
+`StaticBody` | `StaticBody3D`
+`Area` | `Area3D`
+`RigidBody` | `RigidBody3D`
+`KinematicBody` | `CharacterBody3D`
 
 # Creating Crocotile3D Scenes
 
@@ -314,20 +300,26 @@ Any objects given a `gt-empty` Object property will be instanced as a plain `Spa
 The `gt-geometry` Object property can be given to to an object to import its geometry without the need for creating a `GatorEntityDefinition` file.
 
 The `gt-geometry` property must be a `String`, and its value can contain any of the following flags separated by commas:
-- `"visual"`: Generates a textured mesh from the object's geometry.
-- `"collision"`: Generates a collision mesh from the object's geometry.
-- `"all"`: Generates both visual and collision meshes.
+
+Flag | Description
+--- | ---
+`"visual"` | Generates a textured mesh from the object's geometry.
+`"collision"` | Generates a collision mesh from the object's geometry.
+`"all"` | Generates both visual and collision meshes.
 
 The `"collision"` or `"all"` flags can be given sub-flags, which define the shape and node type to use for collisions.
 
 These sub-flags are separated by colons (`:`), and can have the following values:
-- `"convex"`: Generates a convex collision shape for the mesh. _Default_
-- `"concave"`: Generates a concave collision shape for the mesh.
-- `"staticbody"`: Generates a `StaticBody`/`StaticBody3D` node. _Default_
-- `"area"`: Generates an `Area`/`Area3D` node.
-- `"rigidbody"`: Generates a `RigidBody`/`RigidBody3D` node.
-- `"kinematicbody"`: Generates a `KinematicBody` node. _Godot 3 Only_
-- `"characterbody"`: Generates a `CharacterBody3D` node. _Godot 4 Only_
+
+Sub-Flag | Description
+--- | ---
+`"convex"` | Generates a convex collision shape for the mesh. _Default_
+`"concave"` | Generates a concave collision shape for the mesh.
+`"staticbody"` | Generates a `StaticBody`/`StaticBody3D` node. _Default_
+`"area"` | Generates an `Area`/`Area3D` node.
+`"rigidbody"` | Generates a `RigidBody`/`RigidBody3D` node.
+`"kinematicbody"` | Generates a `KinematicBody` node. _Godot 3 Only_
+`"characterbody"` | Generates a `CharacterBody3D` node. _Godot 4 Only_
 
 For example: to import a C3D object as a `StaticBody`/`StaticBody3D` with a concave shape and visual mesh:
 
@@ -347,11 +339,9 @@ To export the scene (allows for geometry importing):
 The resulting file can be placed wherever you like, it does not need to be inside your Godot project.
 However, doing so is recommended, as it keeps files for the project self-contained.
 
-**_NOTE:_**
-
-When placing a `.crocotile` file inside a Godot project, Godot will try (and fail) to import the file when loading the project.
-
-To avoid this, place the file in its own directory along with an empty file named `.gdignore`. This will prevent anything in that directory from being automatically imported by Godot.
+**_NOTE:_** |
+--- |
+When placing a `.crocotile` file inside a Godot project, Godot will try (and fail) to import the file when loading the project. To avoid this, place the file in its own directory along with an empty file named `.gdignore`. This will prevent anything in that directory from being automatically imported by Godot. |
 
 # Building
 
@@ -365,19 +355,24 @@ Click `Build` to begin the build process, any errors will be printed to the `Out
 
 If the root node of the Godot scene (or a standalone node) instanced by an entity has a script attached, certain variables will automatically be assigned data from that entity's instance if they are declared.
 
-the following fields will be assigned:
-- `properties`: Will be assigned a `Dictionary` containing all instance property values.
-- `points`: Will be assigned a `Dictionary` containing all of the points defined by the object as local-space `Vector3` values.
+Field | Description
+--- | ---
+`properties` | Will be assigned a `Dictionary` containing all instance property values.
+`points` | Will be assigned a `Dictionary` containing all of the points defined by the object as local-space `Vector3` values.
 
-**_NOTE:_** An object's points are defined per-C3D-object, and not per-instance. All instances of an object will contain the same set of points.
+**_NOTE:_** |
+--- |
+An object's points are defined per-C3D-object, and not per-instance. All instances of an object will contain the same set of points. |
 
 ## Entity Example
 
-**_NOTE:_** This example assumes you are using Godot 4, but the concepts can easily be transferred to Godot 3 projects.
+**_NOTE:_** |
+--- |
+This example assumes you are using Godot 4, but the concepts can easily be transferred to Godot 3 projects. |
 
 For this example, we will be creating a simple coin pickup entity for a hypothetical platformer game.
 
-The entity will instance an Area3D node with `CollisionShape3D` and `MeshInstance3D` children.
+The entity will instance an `Area3D` node with `CollisionShape3D` and `MeshInstance3D` children.
 When the player enters the coin's `Area3D`, the coin will add to the player's score and delete itself.
 
 ### Creating the Godot Assets
@@ -448,6 +443,10 @@ Next, we'll set up the `coin_visuals` object properties like so:
 
 ![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_coin_visuals_c3d_properties.png?raw=true)
 
+**_NOTE:_** |
+--- |
+This example entity imports Crocotile geometry directly for its visual model, in order to showcase Gator's geometry building features. For more complex projects where an entity may need to spawn a pre-made 3D model, a `GatorEntityDefinition` using the `Scene` Instance Type to instance the model as a scene may be preferable. |
+
 With all these steps done, the Crocotile scene is finished.
 
 Save the scene as a `.crocotile` file into the Godot project, with the path `res://c3d/example_coin.crocotile`.
@@ -464,9 +463,13 @@ The default material is a simple material that is unlit and has texture filterin
 
 Finally, the only thing left to do is build the scene!
 
+Here's what the custom entity looks like in action, after adding a player character, GUI, and floor to the scene:
+
+![](https://github.com/AuzFox/Gator/blob/godot4/doc/userguide_example_demo.gif?raw=true)
+
 # Advanced Features
 
-Gator has a few features that probably won't be needed for every use case, 
+Gator has a few features that probably won't be needed for every use case, but can be used for more complex projects.
 
 ## Gator Callbacks
 
@@ -478,7 +481,19 @@ This callback can be used to perform any task the user may want, such as additio
 
 ## Runtime Building
 
-**_TODO_**
+**_NOTE:_** |
+--- |
+Runtime Building is still experimental and has not been thoroughly tested. Please report any bugs! |
+
+The `GatorScene` node has a `build()` function that will begin the build process. This function is usually called in the editor by Gator when the Build button is pressed, but can also be called at runtime by the user.
+
+`build()` does not return information regarding the build results. Instead, signals are used to pass build status information.
+
+Signal | Arguments | Description
+--- | --- | ---
+`build_success` | N/A | Emitted when a build is completed successfully.
+`build_fail` | N/A | Emitted when a build fails for any reason.
+`build_progress` | `build_progress_percentage: float` | Emitted after each build step.
 
 # Additional Information
 
