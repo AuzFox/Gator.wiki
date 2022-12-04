@@ -461,7 +461,7 @@ Nothing too special here, we've just set the Data File property to the `.crocoti
 
 The default material is a simple material that is unlit and has texture filtering disabled.
 
-Finally, the only thing left to do is build the scene!
+Finally, the only thing left to do is build the scene and test the entity!
 
 Here's what the custom entity looks like in action, after adding a player character, GUI, and floor to the scene:
 
